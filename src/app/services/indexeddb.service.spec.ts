@@ -317,6 +317,23 @@ describe('IndexedDBService', () => {
     });
   });
 
+  describe('Report Summary', () => {
+    beforeEach(async () => {
+      await service.initialize();
+    });
+
+    it('should default to an empty summary', async () => {
+      expect(await service.getReportSummary()).toBe('');
+    });
+
+    it('should persist and overwrite a multiline summary', async () => {
+      await service.saveReportSummary('Line one\nLine two');
+      expect(await service.getReportSummary()).toBe('Line one\nLine two');
+      await service.saveReportSummary('Updated');
+      expect(await service.getReportSummary()).toBe('Updated');
+    });
+  });
+
   describe('Assessment Operations', () => {
     beforeEach(async () => {
       await service.initialize();

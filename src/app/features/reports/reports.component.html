@@ -14,6 +14,12 @@
     </app-report-export>
   </div>
 
+  <!-- Assessor Summary -->
+  <app-report-summary
+    [summary]="reportSummary"
+    (summarySaved)="onSummarySaved($event)">
+  </app-report-summary>
+
   <!-- Breadcrumb Navigation -->
   <app-reports-breadcrumb
     [currentView]="currentView"

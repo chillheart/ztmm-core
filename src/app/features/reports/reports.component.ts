@@ -22,6 +22,7 @@ import { PillarDetailComponent } from './components/pillar-detail.component';
 import { FunctionDetailComponent } from './components/function-detail.component';
 import { ReportsBreadcrumbComponent } from './components/reports-breadcrumb.component';
 import { ReportExportComponent, ExportFormat } from './components/report-export.component';
+import { ReportSummaryComponent } from './components/report-summary.component';
 
 // Import new models and services
 import {
@@ -46,7 +47,8 @@ import { CsvExportService } from './services/csv-export.service';
     PillarDetailComponent,
     FunctionDetailComponent,
     ReportsBreadcrumbComponent,
-    ReportExportComponent
+    ReportExportComponent,
+    ReportSummaryComponent
   ],
   animations: [
     trigger('slideIn', [
@@ -85,6 +87,7 @@ export class ReportsComponent implements OnInit {
   selectedPillarId: number | null = null;
   selectedFunctionId: number | null = null;
   isExportingDoc = false;
+  reportSummary = '';
 
   // Computed Data
   pillarSummaries: PillarSummary[] = [];
@@ -111,6 +114,12 @@ export class ReportsComponent implements OnInit {
   }
 
   async loadAll() {
+    try {
+      this.reportSummary = await this.data.getReportSummary();
+    } catch (error) {
+      this.logger.error('Error loading report summary', error as Error, this.LOG_CONTEXT);
+    }
+
     try {
       // Load common data
       this.pillars = await this.data.getPillars();
@@ -201,6 +210,15 @@ export class ReportsComponent implements OnInit {
     this.selectedFunctionDetails = [];
   }
 
+  async onSummarySaved(summary: string): Promise<void> {
+    this.reportSummary = summary;
+    try {
+      await this.data.saveReportSummary(summary);
+    } catch (error) {
+      this.logger.error('Failed to save report summary', error as Error, this.LOG_CONTEXT);
+    }
+  }
+
   onExportRequested(format: ExportFormat): void {
     this.isExportingDoc = true;
 
@@ -246,7 +264,8 @@ export class ReportsComponent implements OnInit {
       // Generate HTML content
       const htmlContent = this.htmlExportService.generateHtmlReport(
         this.pillarSummaries,
-        allFunctionDetails
+        allFunctionDetails,
+        this.reportSummary
       );
 
       // Download the HTML file

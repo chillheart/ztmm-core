@@ -11,7 +11,8 @@ export class HtmlExportService {
 
   generateHtmlReport(
     pillarSummaries: PillarSummary[],
-    allFunctionDetails: Map<number, DetailedAssessmentItem[]>
+    allFunctionDetails: Map<number, DetailedAssessmentItem[]>,
+    summary = ''
   ): string {
     const html = `
 <!DOCTYPE html>
@@ -28,6 +29,7 @@ export class HtmlExportService {
 </head>
 <body>
     ${this.generateCoverPage()}
+    ${this.generateSummarySection(summary)}
     ${this.generatePillarOverview(pillarSummaries)}
     ${pillarSummaries.map(pillar => this.generatePillarSection(pillar, allFunctionDetails)).join('')}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -94,6 +96,13 @@ export class HtmlExportService {
         .cover-date {
             font-size: 1rem;
             color: #666;
+        }
+
+        .report-summary-text {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 13px;
+            line-height: 1.6;
         }
 
         .section-page {
@@ -263,6 +272,25 @@ export class HtmlExportService {
         <p class="cover-subtitle">Comprehensive Security Posture Report</p>
         <p class="cover-date">Generated on ${currentDate}</p>
     </div>`;
+  }
+
+  private generateSummarySection(summary: string): string {
+    const trimmed = summary.trim();
+    if (!trimmed) return '';
+    return `
+    <div class="section-page report-summary">
+        <h2 class="mb-3">Assessor Summary</h2>
+        <div class="report-summary-text">${this.escapeHtml(trimmed)}</div>
+    </div>`;
+  }
+
+  private escapeHtml(text: string): string {
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   private generatePillarOverview(pillarSummaries: PillarSummary[]): string {

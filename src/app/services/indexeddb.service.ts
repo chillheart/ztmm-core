@@ -90,6 +90,12 @@ interface ZtmmDB extends DBSchema {
       'by-status': string;
     };
   };
+
+  // Version 3: simple key/value application settings (e.g. report summary)
+  settings: {
+    key: string;
+    value: { key: string; value: string };
+  };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -185,8 +191,9 @@ export class IndexedDBService {
     try {
       // Open IndexedDB with proper schema setup
       // Version 2: Added V2 maturity model stores
+      // Version 3: Added settings store (report summary)
       const logger = this.logger; // Capture logger for use in upgrade callback
-      this.db = await openDB<ZtmmDB>(this.dbName, 2, {
+      this.db = await openDB<ZtmmDB>(this.dbName, 3, {
         upgrade(db, oldVersion, newVersion) {
           logger.info(`Upgrading database from version ${oldVersion} to ${newVersion}`, 'IndexedDBService');
 
@@ -269,6 +276,13 @@ export class IndexedDBService {
               sidStore.createIndex('by-assessment', 'assessment_id');
               sidStore.createIndex('by-stage', 'maturity_stage_id');
               sidStore.createIndex('by-status', 'status');
+            }
+          }
+
+          // Version 3: Add settings store
+          if (oldVersion < 3) {
+            if (!db.objectStoreNames.contains('settings')) {
+              db.createObjectStore('settings', { keyPath: 'key' });
             }
           }
         }
@@ -1244,6 +1258,20 @@ export class IndexedDBService {
   async deleteStageImplementationDetail(id: number): Promise<void> {
     await this.ensureInitialized();
     await this.getDatabase().delete('stageImplementationDetails', id);
+  }
+
+  // Report summary (assessor's multiline note shown at the start of the report)
+  private readonly REPORT_SUMMARY_KEY = 'reportSummary';
+
+  async getReportSummary(): Promise<string> {
+    await this.ensureInitialized();
+    const record = await this.getDatabase().get('settings', this.REPORT_SUMMARY_KEY);
+    return record?.value ?? '';
+  }
+
+  async saveReportSummary(summary: string): Promise<void> {
+    await this.ensureInitialized();
+    await this.getDatabase().put('settings', { key: this.REPORT_SUMMARY_KEY, value: summary });
   }
 
   // Bulk operations for V2 import
