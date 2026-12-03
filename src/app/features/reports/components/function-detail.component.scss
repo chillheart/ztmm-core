@@ -149,6 +149,7 @@
   margin-bottom: 0;
   table-layout: fixed;
   width: 100%;
+  min-width: 720px; // let .table-responsive scroll instead of crushing columns
 }
 
 .table thead th {
@@ -188,27 +189,27 @@
 /* Consistent table column widths */
 .table th:nth-child(1),
 .table td:nth-child(1) {
-  width: 50%;
+  width: 35%;
   min-width: 200px;
 }
 
 .table th:nth-child(2),
 .table td:nth-child(2) {
-  width: 5%;
-  min-width: 80px;
+  width: 12%;
+  min-width: 90px;
   text-align: center;
 }
 
 .table th:nth-child(3),
 .table td:nth-child(3) {
-  width: 5%;
-  min-width: 100px;
+  width: 18%;
+  min-width: 150px;
   text-align: center;
 }
 
 .table th:nth-child(4),
 .table td:nth-child(4) {
-  width: 40%;
+  width: 35%;
   min-width: 150px;
 }
 
