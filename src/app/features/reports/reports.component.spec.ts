@@ -20,7 +20,10 @@ describe('ReportsComponent', () => {
       'getAssessmentResponses',
       'getProcessTechnologyGroups',
       'getMaturityStageImplementations',
-      'getAssessmentsV2'
+      'getAssessmentsV2',
+      'getStageImplementationDetails',
+      'getReportSummary',
+      'saveReportSummary'
     ]);
 
     // Set up default return values
@@ -32,6 +35,9 @@ describe('ReportsComponent', () => {
     mockIndexedDBService.getProcessTechnologyGroups.and.returnValue(Promise.resolve([]));
     mockIndexedDBService.getMaturityStageImplementations.and.returnValue(Promise.resolve([]));
     mockIndexedDBService.getAssessmentsV2.and.returnValue(Promise.resolve([]));
+    mockIndexedDBService.getStageImplementationDetails.and.returnValue(Promise.resolve([]));
+    mockIndexedDBService.getReportSummary.and.returnValue(Promise.resolve('Saved summary'));
+    mockIndexedDBService.saveReportSummary.and.returnValue(Promise.resolve());
 
     await TestBed.configureTestingModule({
       imports: [ReportsComponent],
@@ -66,6 +72,19 @@ describe('ReportsComponent', () => {
       // Verify export methods exist
       expect(typeof (component as any).exportToHtml).toBe('function');
       expect(typeof (component as any).exportToCsv).toBe('function');
+    });
+  });
+
+  describe('Report Summary', () => {
+    it('should load the saved summary on init', async () => {
+      await component.loadAll();
+      expect(component.reportSummary).toBe('Saved summary');
+    });
+
+    it('should persist the summary when saved', async () => {
+      await component.onSummarySaved('New summary');
+      expect(component.reportSummary).toBe('New summary');
+      expect(mockIndexedDBService.saveReportSummary).toHaveBeenCalledWith('New summary');
     });
   });
 });

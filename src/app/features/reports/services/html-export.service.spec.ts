@@ -357,4 +357,29 @@ describe('HtmlExportService', () => {
       expect(html).toContain('Authentication');
     });
   });
+
+  describe('assessor summary', () => {
+    const empty: PillarSummary[] = [];
+    const details = new Map<number, DetailedAssessmentItem[]>();
+
+    it('omits the summary section when no summary is provided', () => {
+      expect(service.generateHtmlReport(empty, details)).not.toContain('Assessor Summary');
+      expect(service.generateHtmlReport(empty, details, '   ')).not.toContain('Assessor Summary');
+    });
+
+    it('renders the summary after the cover page and before the pillar overview', () => {
+      const html = service.generateHtmlReport(empty, details, 'Line one\nLine two');
+      const cover = html.indexOf('class="cover-page"');
+      const summary = html.indexOf('Assessor Summary');
+      expect(cover).toBeGreaterThan(-1);
+      expect(summary).toBeGreaterThan(cover);
+      expect(html).toContain('Line one\nLine two');
+    });
+
+    it('escapes HTML in the summary', () => {
+      const html = service.generateHtmlReport(empty, details, '<script>alert(1)</script> & "x"');
+      expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;x&quot;');
+      expect(html).not.toContain('<script>alert(1)</script>');
+    });
+  });
 });
